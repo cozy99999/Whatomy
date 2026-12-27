@@ -19,7 +19,7 @@ CPU labeling is likely to be much slower.
 ## 1. The viewer
 
 ```bash
-git clone https://github.com/maxhuilam21226/Whatomy.git
+git clone https://github.com/cozy99999/Whatomy.git
 cd Whatomy
 npm ci
 npm run dev      # open http://localhost:5173
