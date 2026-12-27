@@ -12,9 +12,7 @@ outlined, then lift the ones you are curious about into 3D and see where they si
 
 ## Watch the story (55 seconds, with sound)
 
-[![Whatomy showing organs from a CT scan in 3D. Click to watch the video.](docs/video-poster.jpg)](docs/whatomy-promo.mp4)
-
-**[▶ Watch the video](docs/whatomy-promo.mp4)**
+https://github.com/user-attachments/assets/309e2159-1ec2-41cb-83b5-ef8b80b75773
 
 ## Features
 
