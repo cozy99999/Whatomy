@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CT DICOM Viewer</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header>
+    <strong>CT Viewer</strong>
+    <label class="btn primary">Open folder<input id="folder-input" type="file" webkitdirectory multiple hidden /></label>
+    <label class="btn">Open files<input id="file-input" type="file" multiple hidden /></label>
+    <span class="group" id="tools">
+      <button data-tool="WindowLevel" class="active" title="Drag to change brightness / contrast">Window</button>
+      <button data-tool="Pan">Pan</button>
+      <button data-tool="Zoom">Zoom</button>
+      <button data-tool="Crosshairs" class="mpr-only" title="Link the three planes">Crosshairs</button>
+      <button data-tool="Length">Length</button>
+      <button data-tool="Angle">Angle</button>
+      <button data-tool="Probe" title="Click to read the HU value">HU probe</button>
+      <button data-tool="EllipticalROI" title="Mean / min / max HU in an ellipse">ROI</button>
+    </span>
+    <label class="group">Window
+      <select id="window-preset">
+        <option value="">From file</option>
+        <option value="400,40">Soft tissue</option>
+        <option value="1500,-600">Lung</option>
+        <option value="1800,400">Bone</option>
+        <option value="80,40">Brain</option>
+        <option value="150,60">Liver</option>
+        <option value="600,200">Angio</option>
+      </select>
+    </label>
+    <label class="group mpr-only">Slab
+      <select id="slab-mode">
+        <option value="off">Off</option>
+        <option value="mip">MIP</option>
+        <option value="minip">MinIP</option>
+        <option value="avg">Average</option>
+      </select>
+      <input id="slab-size" type="range" min="1" max="60" value="10" />
+      <output id="slab-out">10 mm</output>
+    </label>
+    <button id="reset">Reset</button>
+    <button id="clear-marks">Clear marks</button>
+  </header>
+
+  <aside>
+    <ul id="series-list"></ul>
+    <section id="organs" hidden>
+      <button id="identify" class="primary">Identify organs</button>
+      <label><input id="show-labels" type="checkbox" checked /> Show outlines</label>
+      <p id="organ-note" class="note"></p>
+      <h3 id="organ-title"></h3>
+      <ul id="organ-list"></ul>
+    </section>
+  </aside>
+  <div id="tip" hidden></div>
+
+  <main id="grid" class="empty">
+    <div id="welcome">
+      <h2>Drop a CT study here</h2>
+      <p>Or use “Open folder”. Files stay on this computer; nothing is uploaded.</p>
+      <p class="note">Not a medical device. For education and recreation only; do not use for diagnosis.</p>
+    </div>
+    <section class="pane mpr" data-id="axial"><span class="label">Axial</span><div class="viewport"></div></section>
+    <section class="pane mpr" data-id="sagittal"><span class="label">Sagittal</span><div class="viewport"></div></section>
+    <section class="pane mpr" data-id="coronal"><span class="label">Coronal</span><div class="viewport"></div></section>
+    <section class="pane mpr" data-id="volume3d">
+      <span class="label">3D</span>
+      <ul id="isolate-legend"></ul>
+      <div class="viewport"></div>
+      <div class="controls">
+        <label class="isolate-only"><select id="isolate"></select></label>
+        <button id="clear-3d" class="isolated-only">Whole scan</button>
+        <label class="isolated-only"><input id="in-body" type="checkbox" checked /> In body</label>
+        <span id="isolate-note" class="note"></span>
+        <select id="preset-3d">
+          <option value="CT-AAA">Bone + vessels</option>
+          <option value="CT-Bones">Bone (flat colors)</option>
+          <option value="CT-Bone">Bone with soft-tissue haze</option>
+          <option value="CT-Soft-Tissue">Soft tissue / skin</option>
+          <option value="CT-Muscle">Muscle</option>
+          <option value="CT-Lung">Lung</option>
+          <option value="CT-Cardiac">Cardiac</option>
+          <option value="CT-MIP">MIP</option>
+        </select>
+        <label>Threshold <input id="shift-3d" type="range" min="-600" max="600" step="10" value="0" /></label>
+        <label>Cut
+          <select id="clip-axis">
+            <option value="1">front</option>
+            <option value="0">side</option>
+            <option value="2">top</option>
+          </select>
+          <input id="clip-3d" type="range" min="0" max="95" value="0" />
+        </label>
+      </div>
+    </section>
+    <section class="pane stack" data-id="stack"><span class="label">Image</span><div class="viewport"></div></section>
+  </main>
+
+  <footer><span id="status">No study loaded.</span><span class="legal">Educational use only · Not for diagnosis · Labels can be wrong</span></footer>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
