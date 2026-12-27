@@ -1,4 +1,4 @@
-# CT DICOM Viewer
+# Whatomy
 
 **Learn what is what in a CT scan.** Scroll through your own slices, see the organs named and
 outlined, then lift the ones you are curious about into 3D and see where they sit in the body.
@@ -9,6 +9,12 @@ outlined, then lift the ones you are curious about into 3D and see where they si
 > automatic model and can be wrong or missing, and the viewer does not look for disease. If you have
 > a question about your health or your scan, ask a qualified medical professional.
 > Read the full [disclaimer](DISCLAIMER.md) before using it.
+
+## Watch the story (55 seconds, with sound)
+
+[![Whatomy showing organs from a CT scan in 3D. Click to watch the video.](docs/video-poster.jpg)](docs/whatomy-promo.mp4)
+
+**[▶ Watch the video](docs/whatomy-promo.mp4)**
 
 ## Features
 

@@ -9,7 +9,7 @@ import { bodyMask, boneMask, BONES } from './context.js';
 const { segmentation } = tools;
 const { Labelmap } = tools.Enums.SegmentationRepresentations;
 const PLANES = { axial: 'Axial', sagittal: 'Sagittal', coronal: 'Coronal' };
-const HEADERS = { 'X-CT-Viewer': '1' };
+const HEADERS = { 'X-Whatomy': '1' };
 const SAMPLES = 240; // grid used to find what is in view
 
 const $ = (sel) => document.querySelector(sel);

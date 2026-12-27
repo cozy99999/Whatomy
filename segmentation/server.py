@@ -62,7 +62,7 @@ class Handler(BaseHTTPRequestHandler):
         # A web page from elsewhere cannot send a custom header without a CORS
         # preflight (never granted here); the Host check stops DNS rebinding.
         host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
-        if host in ("127.0.0.1", "localhost") and self.headers.get("X-CT-Viewer") == "1":
+        if host in ("127.0.0.1", "localhost") and self.headers.get("X-Whatomy") == "1":
             return True
         self.send_error(403)
         return False

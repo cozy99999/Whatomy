@@ -1,5 +1,5 @@
 {
-  "name": "dicom-ct-viewer",
+  "name": "whatomy",
   "private": true,
   "version": "0.1.0",
   "description": "Learn what is what in a CT scan. Educational and recreational use only; not for diagnosis.",
