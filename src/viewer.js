@@ -6,6 +6,7 @@ import {
 import * as tools from '@cornerstonejs/tools';
 import dicomImageLoader from '@cornerstonejs/dicom-image-loader';
 import { utilities as metadataUtils } from '@cornerstonejs/metadata';
+import vtkMath from '@kitware/vtk.js/Common/Core/Math';
 import vtkPlane from '@kitware/vtk.js/Common/DataModel/Plane';
 import { buildSurface } from './surface.js';
 
@@ -38,7 +39,7 @@ export async function initViewer() {
   await coreInit();
   dicomImageLoader.init();
   await tools.init();
-  for (const tool of [...SELECTABLE, StackScrollTool, TrackballRotateTool]) tools.addTool(tool);
+  for (const tool of [...SELECTABLE, StackScrollTool, RotateTool]) tools.addTool(tool);
 }
 
 export function clearStudy() {
@@ -162,7 +163,7 @@ async function showVolume(ids, elements, onStatus, token) {
     },
   ]);
   makeToolGroup('mpr', MPR, [...SELECTABLE, StackScrollTool]);
-  const group3d = makeToolGroup('3d', ['volume3d'], [TrackballRotateTool, PanTool, ZoomTool]);
+  const group3d = makeToolGroup('3d', ['volume3d'], [RotateTool, PanTool, ZoomTool]);
   group3d.setToolActive(TrackballRotateTool.toolName, { bindings: [{ mouseButton: MouseBindings.Primary }] });
   group3d.setToolActive(PanTool.toolName, { bindings: [{ mouseButton: MouseBindings.Auxiliary }] });
   group3d.setToolActive(ZoomTool.toolName, {
@@ -206,7 +207,8 @@ function faceFront(vp) {
 }
 
 // A surface in patient coordinates from a mask (see surface.js).
-export const makeSurface = (mask, rgb, opacity) => buildSurface(shownVolume.imageData, mask, rgb, opacity);
+export const makeSurface = (mask, rgb, opacity, smooth) =>
+  buildSurface(shownVolume.imageData, mask, rgb, opacity, smooth);
 
 // Replace the CT rendering in the 3D view by these surfaces; with none, show the
 // scan again. The camera is left alone when `keepView` is set.
@@ -263,6 +265,68 @@ export function setSlab(kind, thickness) {
     else vp.setSlabThickness(thickness);
     vp.render();
   }
+}
+
+// Which patient axis dragging in the 3D view turns about (0 = X, side to side;
+// 1 = Y, front to back; 2 = Z, head to foot), or null to turn freely.
+let rotationAxis = null;
+
+export function setRotationAxis(axis) {
+  rotationAxis = axis;
+}
+
+// Turn the patient about one of those axes to follow a pointer that moved from
+// `from` to `to` ([x, y] on screen) around `center`; dragging `size` pixels
+// across the axis is half a turn.
+export function turnAbout(axisIndex, from, to, center, size) {
+  if (mode !== 'volume') return;
+  const viewport = engine.getViewport('volume3d');
+  const { viewUp, viewPlaneNormal: toViewer } = viewport.getCamera();
+  const right = [0, 0, 0];
+  vtkMath.cross(viewUp, toViewer, right);
+  const axis = [0, 0, 0];
+  axis[axisIndex] = 1;
+  let turn; // how far the patient turns about the axis, in radians
+  if (Math.abs(vtkMath.dot(axis, toViewer)) < 0.8) {
+    // The axis lies across the screen: drag at right angles to it.
+    const across = [0, 0, 0];
+    vtkMath.cross(axis, toViewer, across);
+    vtkMath.normalize(across);
+    const drag = (to[0] - from[0]) * vtkMath.dot(across, right) + (from[1] - to[1]) * vtkMath.dot(across, viewUp);
+    turn = (Math.PI * drag) / size;
+  } else {
+    // The axis points at the viewer: drag around the middle, like a wheel.
+    const angle = ([x, y]) => Math.atan2(center[1] - y, x - center[0]);
+    const delta = angle(to) - angle(from);
+    turn = Math.atan2(Math.sin(delta), Math.cos(delta)) * Math.sign(vtkMath.dot(axis, toViewer));
+  }
+  const { clientWidth, clientHeight } = viewport.element;
+  const tool = ToolGroupManager.getToolGroup('3d').getToolInstance(RotateTool.toolName);
+  // The camera goes the opposite way to the patient.
+  tool.rotateCamera(viewport, viewport.canvasToWorld([clientWidth / 2, clientHeight / 2]), axis, -turn);
+  viewport.render();
+}
+
+class RotateTool extends TrackballRotateTool {
+  _dragCallback(evt) {
+    if (rotationAxis === null) return super._dragCallback(evt);
+    const { element, currentPoints, lastPoints } = evt.detail;
+    const center = [element.clientWidth / 2, element.clientHeight / 2];
+    turnAbout(rotationAxis, lastPoints.canvas, currentPoints.canvas, center, element.clientHeight);
+  }
+}
+
+// Call `listener` with the camera of the 3D view whenever it changes.
+export function onCamera3D(element, listener) {
+  element.addEventListener(Events.CAMERA_MODIFIED, () => {
+    const camera = engine?.getViewport('volume3d')?.getCamera();
+    if (camera) listener(camera);
+  });
+}
+
+// Turn the 3D view back to the front, head up, and center it.
+export function resetOrientation() {
+  if (mode === 'volume') faceFront(engine.getViewport('volume3d'));
 }
 
 const volumeActor = () => (mode === 'volume' ? engine.getViewport('volume3d').getDefaultActor()?.actor : null);

@@ -59,13 +59,15 @@ your scan on request.
 | Pan | middle drag |
 | Zoom | right drag |
 | Scroll slices | mouse wheel |
-| Rotate 3D | left drag on the 3D pane |
+| Rotate 3D | left drag on the 3D pane (one axis only: use the XYZ handle, top right) |
 | Enlarge a pane | double-click it (again to restore) |
 
 - **Tools:** window/level, pan, zoom, crosshairs, length, angle, HU probe, elliptical ROI.
 - **Window:** soft tissue, lung, bone, brain, liver, angio presets.
 - **Slab:** MIP, MinIP or average over 1-60 mm.
 - **3D:** tissue presets, threshold slider, and a cut plane (front, side, top).
+  In the XYZ handle at the top right, drag a ring or arrow to rotate about that axis only, or
+  click it to lock dragging to that axis. **Reset orientation** returns to the front view, head up.
 
 ### Organ labels
 
@@ -84,7 +86,8 @@ adds one, so you can show several together. Click a structure again, or its name
 left of the 3D view, to remove it. **Whole scan** removes them all.
 
 Structures are drawn in solid color inside a see-through body outline and skeleton. Untick
-**In body** to see them on their own. The body and skeleton cover only what was scanned, so a chest
+**In body** to see them on their own. **Smooth** removes the steps between voxels; it can shrink
+very small or thin parts (a few millimetres across), so untick it to see them closer to the labels. The body and skeleton cover only what was scanned, so a chest
 scan shows a chest. The outline comes from density (parts of the table or clothing may show if they
 touch the patient); the bones come from the automatic labels.
 

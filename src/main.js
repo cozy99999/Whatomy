@@ -1,6 +1,7 @@
 import { scanFiles } from './scan.js';
 import * as viewer from './viewer.js';
 import { initLabels, setSeries } from './labels.js';
+import { initGizmo } from './gizmo.js';
 
 const $ = (sel) => document.querySelector(sel);
 const grid = $('#grid');
@@ -88,6 +89,8 @@ $('#clip-axis').onchange = applyClip;
 $('#clip-3d').oninput = applyClip;
 $('#preset-3d').onchange = (e) => viewer.setPreset3D(e.target.value, Number($('#shift-3d').value));
 $('#shift-3d').oninput = (e) => viewer.setShift3D(Number(e.target.value));
+initGizmo($('#gizmo'), elements.volume3d);
+$('#reset-3d').onclick = viewer.resetOrientation;
 $('#reset').onclick = () => {
   $('#slab-mode').value = 'off';
   $('#window-preset').value = '';

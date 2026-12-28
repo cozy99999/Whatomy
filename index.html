@@ -71,11 +71,16 @@
     <section class="pane mpr" data-id="volume3d">
       <span class="label">3D</span>
       <ul id="isolate-legend"></ul>
+      <div class="view-controls">
+        <button id="reset-3d" title="Front view, head up">Reset orientation</button>
+        <svg id="gizmo" viewBox="-64 -64 128 128" width="128" height="128" aria-label="Rotate about X, Y or Z"></svg>
+      </div>
       <div class="viewport"></div>
       <div class="controls">
         <label class="isolate-only"><select id="isolate"></select></label>
         <button id="clear-3d" class="isolated-only">Whole scan</button>
         <label class="isolated-only"><input id="in-body" type="checkbox" checked /> In body</label>
+        <label class="isolated-only" title="Removes the voxel steps; turn off to see thin parts closer to the labels"><input id="smooth-3d" type="checkbox" checked /> Smooth</label>
         <span id="isolate-note" class="note"></span>
         <select id="preset-3d">
           <option value="CT-AAA">Bone + vessels</option>

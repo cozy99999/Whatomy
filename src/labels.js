@@ -13,6 +13,7 @@ const HEADERS = { 'X-Whatomy': '1' };
 const SAMPLES = 240; // grid used to find what is in view
 
 const $ = (sel) => document.querySelector(sel);
+const surface = (mask, rgb, opacity) => makeSurface(mask, rgb, opacity, $('#smooth-3d').checked);
 const results = new Map(); // series -> { names, labels } once analyzed
 const running = new Map(); // series -> progress text
 const errors = new Map(); // series -> message
@@ -171,12 +172,12 @@ const labelSlices = () => current.labelVolume.imageIds.map((id) => cache.getImag
 function surroundings() {
   const { volume, selected, surfaces } = current;
   const { names } = results.get(current.series);
-  if (!surfaces.has('body')) surfaces.set('body', makeSurface(bodyMask(volume), [150, 180, 215], 0.12));
+  if (!surfaces.has('body')) surfaces.set('body', surface(bodyMask(volume), [150, 180, 215], 0.12));
   const chosenBones = [...selected].filter((label) => BONES.test(names[label])).sort((a, b) => a - b);
   const key = `bones ${chosenBones}`;
   if (!surfaces.has(key)) {
     const mask = boneMask(volume, labelSlices(), names, selected);
-    surfaces.set(key, mask.data.includes(1) ? makeSurface(mask, [235, 228, 208], 0.3) : null);
+    surfaces.set(key, mask.data.includes(1) ? surface(mask, [235, 228, 208], 0.3) : null);
   }
   return [surfaces.get('body'), surfaces.get(key)].filter(Boolean);
 }
@@ -184,7 +185,7 @@ function surroundings() {
 function structure(label) {
   if (!current.surfaces.has(label)) {
     const mask = cutOut(label);
-    current.surfaces.set(label, { actor: makeSurface(mask, LUT[label].slice(0, 3)), cutOff: mask.cutOff });
+    current.surfaces.set(label, { actor: surface(mask, LUT[label].slice(0, 3)), cutOff: mask.cutOff });
   }
   return current.surfaces.get(label);
 }
@@ -405,6 +406,10 @@ export function initLabels(paneElements) {
   $('#isolate').onchange = (e) => toggle(+e.target.value);
   $('#clear-3d').onclick = clearSelection;
   $('#in-body').onchange = () => show3D(); // reframes for the new extent
+  $('#smooth-3d').onchange = () => {
+    current.surfaces.clear();
+    show3D(true);
+  };
   // pointerdown, because the list is rebuilt whenever a view changes.
   $('#organ-list').onpointerdown = (e) => {
     const label = +e.target.closest('li')?.dataset.label;

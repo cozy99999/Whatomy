@@ -10,8 +10,10 @@ import vtkPolyDataNormals from '@kitware/vtk.js/Filters/Core/PolyDataNormals';
 // mask: { data: Uint8Array of 0/1, dimensions, offset }, a box cut out of the CT
 // volume with an empty border, so that the surface closes. offset is the volume
 // index of the box's first voxel, and step (default 1) the voxels per box sample.
-// imageData is the CT volume's, which places it.
-export function buildSurface(imageData, { data, dimensions, offset, step = [1, 1, 1] }, rgb, opacity = 1) {
+// imageData is the CT volume's, which places it. With `smooth`, the voxel steps
+// are removed, at the cost of thinning very fine parts; without it, only the
+// corners are rounded.
+export function buildSurface(imageData, { data, dimensions, offset, step = [1, 1, 1] }, rgb, opacity = 1, smooth = true) {
   const box = vtkImageData.newInstance();
   box.setDimensions(dimensions);
   box.getPointData().setScalars(vtkDataArray.newInstance({ values: data, numberOfComponents: 1 }));
@@ -27,11 +29,14 @@ export function buildSurface(imageData, { data, dimensions, offset, step = [1, 1
   }
   mesh.getPoints().modified();
 
-  // Rounds off the voxel staircase without shrinking the shape.
-  const smooth = vtkWindowedSincPolyDataFilter.newInstance({ numberOfIterations: 20, passBand: 0.1 });
-  smooth.setInputData(mesh);
+  // Windowed-sinc smoothing keeps the overall size of a shape. A lower passBand
+  // flattens wider steps, such as those between thick slices.
+  const sinc = vtkWindowedSincPolyDataFilter.newInstance(
+    smooth ? { numberOfIterations: 30, passBand: 0.01 } : { numberOfIterations: 20, passBand: 0.1 },
+  );
+  sinc.setInputData(mesh);
   const normals = vtkPolyDataNormals.newInstance();
-  normals.setInputData(smooth.getOutputData());
+  normals.setInputData(sinc.getOutputData());
 
   const mapper = vtkMapper.newInstance();
   mapper.setInputData(normals.getOutputData());
